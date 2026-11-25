@@ -30,7 +30,7 @@ class Wallet:
         public_key = hashlib.sha256(raw_public_key.to_bytes(32)).hexdigest()
         
         # generate a private key + hash using SHA-256 + convert to hexadecimal
-        raw_private_key = secrets.randbits(256)
+        raw_private_key = secrets.randbits(256) 
         private_key = hashlib.sha256(raw_private_key.to_bytes(32)).hexdigest()
 
         # generate an address by RIPEMD-160 hashing the public key
