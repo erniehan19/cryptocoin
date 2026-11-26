@@ -8,15 +8,16 @@ class Blockchain:
     def __init__(self, difficulty: int = 4):
         if not isinstance(difficulty, int) or difficulty < 1:
             raise ValueError("difficulty must be a positive integer")
-        self.blockchain = [self._genesis_block()] # contains genesis block in the beginning
         self.difficulty = difficulty
+        self.blockchain = [self._genesis_block()] # contains genesis block in the beginning
 
     def _genesis_block(self) -> Block:
         genesis = Block(
-            timestamp=0,
-            nonce=0,
-            merkle_root="genesis",
             prev_hash="0",
+            merkle_root="genesis",
+            timestamp=0,
+            bits=self.difficulty,
+            nonce=0,
             transactions=[],
             block_number=0,
         )
