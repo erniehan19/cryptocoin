@@ -83,9 +83,8 @@ def main():
             registry=registry,
             ledger=ledger,
         )
-        processor.transaction(sender, receiver, amount)
-
-        print(f"{C.GREEN}{C.BOLD}✓ transaction complete{C.RESET}\n")
+        if processor.transaction(sender, receiver, amount):
+            print(f"{C.GREEN}{C.BOLD}✓ transaction complete{C.RESET}\n")
         wallet_card("sender", sender, C.GREEN)
         wallet_card("receiver", receiver, C.CYAN)
         print()

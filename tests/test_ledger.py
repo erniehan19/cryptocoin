@@ -1,5 +1,3 @@
-import pytest
-
 from ledger import Ledger
 
 
@@ -24,8 +22,6 @@ def test_ledgers_do_not_share_entries():
     assert second.return_ledger() == []
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="return_ledger exposes the internal list")
 def test_changing_the_returned_list_does_not_change_the_ledger():
     ledger = Ledger()
     ledger.add_transaction_to_ledger("kept")

@@ -1,3 +1,5 @@
+import hashlib
+
 class Transaction:
     def __init__(self, sender, receiver, amount, timestamp):
         self._sender = sender
@@ -9,11 +11,24 @@ class Transaction:
         return f"Transaction({self._sender}, {self._receiver}, {self._amount}, {self._timestamp})"
 
     @property
+    def txid(self) -> str:
+        """
+        SHA256 of sender, receiver, amount and timestamp
+
+        Recalculated on every access, so a changed field changes the txid
+        """
+        # wallets are identified by their address; plain strings are used as they are
+        sender = getattr(self._sender, "address", self._sender)
+        receiver = getattr(self._receiver, "address", self._receiver)
+        data = repr((sender, receiver, self._amount, str(self._timestamp)))
+        return hashlib.sha256(data.encode('utf-8')).hexdigest()
+
+    @property
     def get_sender(self):
         """
         Read only getter for sender 
 
-        Returns: transaction
+        Returns: sender
         """
         return self._sender
     
@@ -22,7 +37,7 @@ class Transaction:
         """
         Read only getter for receiver 
 
-        Returns: transaction
+        Returns: receiver
         """
         return self._receiver
     
@@ -31,7 +46,7 @@ class Transaction:
         """
         Read only getter for amount
 
-        Returns: transaction
+        Returns: amount
         """
         return self._amount
     
@@ -40,6 +55,6 @@ class Transaction:
         """
         Read only getter for timestamp
 
-        Returns: transaction
+        Returns: timestamp
         """
         return self._timestamp

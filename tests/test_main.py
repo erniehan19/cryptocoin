@@ -33,8 +33,6 @@ def test_empty_ledger_prints_placeholder(capsys):
     assert "(empty)" in capsys.readouterr().out
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="main() reports success even when the transfer is rejected")
 def test_rejected_transfer_is_not_reported_as_complete(monkeypatch, capsys):
     # starting balance 10, try to send 20, then quit
     feed_input(monkeypatch, "10", "20", "n")

@@ -32,8 +32,6 @@ def test_adding_none_raises():
         WalletRegistry().add_new_wallet(None)
 
 
-@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception,
-                   reason="add_new_wallet silently overwrites a duplicate address")
 def test_duplicate_address_is_rejected_and_original_kept(registry, sender):
     impostor = Wallet("other-private", "other-public", sender.address, 0.0)
 

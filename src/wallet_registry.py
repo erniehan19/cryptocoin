@@ -8,7 +8,10 @@ class WalletRegistry:
     def add_new_wallet(self, new_wallet: Wallet) -> None:
         """
         Add a new wallet to the wallet registry
+        raises: ValueError if the address is already registered
         """
+        if new_wallet.address in self.wallet_registry:
+            raise ValueError("address is already registered")
         self.wallet_registry[new_wallet.address] = new_wallet
     
     def wallet_lookup(self, address: str) -> bool:

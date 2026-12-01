@@ -27,8 +27,10 @@ def assert_nothing_changed(sender, receiver, ledger):
 
 def test_valid_send_updates_balances_and_ledger(processor, sender, receiver, ledger):
     before = datetime.now()
-    processor.transaction(sender, receiver, 30)
+    result = processor.transaction(sender, receiver, 30)
     after = datetime.now()
+
+    assert result is True
 
     assert sender.balance == 70.0
     assert receiver.balance == 30.0
@@ -75,7 +77,7 @@ def test_sending_to_self_keeps_balance(processor, sender, ledger):
     (float("inf"), "Not enough balance"),
 ])
 def test_bad_amount_is_rejected(processor, sender, receiver, ledger, capsys, amount, message):
-    processor.transaction(sender, receiver, amount)
+    assert processor.transaction(sender, receiver, amount) is False
 
     assert message in capsys.readouterr().out
     assert_nothing_changed(sender, receiver, ledger)
@@ -95,7 +97,7 @@ def test_unregistered_wallet_is_rejected(processor, sender, receiver, ledger, ro
     stranger.balance = 100.0
     parties = {"sender": sender, "receiver": receiver, role: stranger}
 
-    processor.transaction(parties["sender"], parties["receiver"], 30)
+    assert processor.transaction(parties["sender"], parties["receiver"], 30) is False
 
     assert stranger.balance == 100.0
     assert_nothing_changed(sender, receiver, ledger)

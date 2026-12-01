@@ -78,9 +78,11 @@ class TransactionProcessor:
         """
         self.ledger.add_transaction_to_ledger(transaction)
 
-    def transaction(self, sender: Wallet, receiver: Wallet, amount: int):
+    def transaction(self, sender: Wallet, receiver: Wallet, amount: int) -> bool:
         """
         Transacation validation + update sender/receiver balance + add transaction to ledger
+
+        Returns True if the transaction was made, False if it was rejected
         """
         timestamp = datetime.now()
         
@@ -90,13 +92,13 @@ class TransactionProcessor:
         # pre-checks:
         if not self._check_if_receiver_exists(transaction) or not self._check_if_sender_exists(transaction):
             print("Transaction cannot be made! Check if the receiver exists")
-            return
+            return False
         if not self._check_positive_amount(transaction):
             print("Cannot send a negative amount")
-            return
+            return False
         if not self._check_enough_balance(transaction):
             print("Not enough balance!")
-            return
+            return False
 
         # update sender/receiver balance
         self._update_sender_balance(transaction)
@@ -104,3 +106,4 @@ class TransactionProcessor:
 
         # add the transaction to the ledger
         self._add_transaction_to_ledger(transaction)
+        return True

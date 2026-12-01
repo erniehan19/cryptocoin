@@ -22,8 +22,8 @@ def _worker(block, difficulty, start, step, stop_event, results):
 class Miner: 
     def __init__(self, block: Block, difficulty: int):
         # a SHA256 hex digest has max 64 characters
-        if not 0 <= difficulty <= 64:
-            raise ValueError("difficulty must be between 0 and 64")
+        if not isinstance(difficulty, int) or not 0 <= difficulty <= 64:
+            raise ValueError("difficulty must be an integer between 0 and 64")
         self.block = block
         self.difficulty = difficulty
 

@@ -14,4 +14,4 @@ class Ledger:
         """
         Returns the whole ledger for ledger display purposes.
         """
-        return self.ledger
+        return self.ledger.copy()

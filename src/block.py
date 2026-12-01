@@ -1,10 +1,27 @@
 import hashlib
 
+def calculate_merkle_root(transactions) -> str:
+    """
+    hashes the txids two at a time until the root (merkle root)
+    a pairless node is carried up unchanged
+    returns: root as a hexadecimal string (hash of an empty string if there are no transactions)
+    """
+    hashes = [t.txid for t in transactions] or [hashlib.sha256(b"").hexdigest()]
+
+    while len(hashes) > 1:
+        paired = [hashlib.sha256((left + right).encode('utf-8')).hexdigest()
+                  for left, right in zip(hashes[::2], hashes[1::2])]
+        if len(hashes) % 2:
+            paired.append(hashes[-1])
+        hashes = paired
+
+    return hashes[0]
+
 class Block: 
-    def __init__(self, prev_hash, merkle_root, timestamp, bits, nonce, transactions, block_number):
+    def __init__(self, prev_hash, timestamp, bits, nonce, transactions, block_number):
         # header fields, in hashing order
         self.prev_hash = prev_hash
-        self.merkle_root = merkle_root # TODO: calculating merkle root is missing
+        self.merkle_root = calculate_merkle_root(transactions)
         self.timestamp = timestamp
         self.bits = bits # difficulty
         self.nonce = nonce

@@ -21,7 +21,7 @@ def mine(block):
 def make_block(chain, **overrides):
     """a block that is valid apart from the overrides, then mined"""
     prev = chain.latest_block()
-    fields = dict(prev_hash=prev.hash, merkle_root="root", timestamp=1, bits=DIFFICULTY,
+    fields = dict(prev_hash=prev.hash, timestamp=1, bits=DIFFICULTY,
                   nonce=0, transactions=[reward()], block_number=prev.block_number + 1)
     fields.update(overrides)
     return mine(Block(**fields))
@@ -59,8 +59,6 @@ def test_bad_difficulty_is_rejected(difficulty):
         Blockchain(difficulty=difficulty)
 
 
-@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception,
-                   reason="bool is a subclass of int, so True is accepted")
 def test_boolean_difficulty_is_rejected():
     with pytest.raises(ValueError):
         Blockchain(difficulty=True)
@@ -120,7 +118,10 @@ def test_insufficient_proof_of_work_is_rejected(chain):
 
 @pytest.mark.parametrize("transactions", [[], None, ["not a transaction"]])
 def test_missing_reward_is_rejected(chain, transactions):
-    assert_rejected(chain, make_block(chain, transactions=transactions), "must be the reward")
+    block = make_block(chain)
+    block.transactions = transactions
+
+    assert_rejected(chain, block, "must be the reward")
 
 
 @pytest.mark.parametrize("amount", [50.01, 51])
@@ -133,11 +134,9 @@ def test_adding_none_raises(chain):
         chain.add_block(None)
 
 
-@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception,
-                   reason="only the upper limit of the reward is checked")
-def test_negative_reward_is_rejected(chain):
-    with pytest.raises(ValueError):
-        chain.add_block(make_block(chain, transactions=[reward(-1)]))
+@pytest.mark.parametrize("amount", [-0.01, -1])
+def test_negative_reward_is_rejected(chain, amount):
+    assert_rejected(chain, make_block(chain, transactions=[reward(amount)]), "reward is negative")
 
 
 # tampering
@@ -167,12 +166,29 @@ def test_remined_old_block_breaks_the_link_to_the_next(chain):
     assert chain.validate_blockchain() is False
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="transactions are not covered by the block hash")
 def test_tampering_with_a_transaction_fails_validation(chain):
     payment = Transaction("alice", "bob", 5, 0)
     chain.add_block(make_block(chain, transactions=[reward(), payment]))
 
     chain.blockchain[1].transactions[1] = Transaction("alice", "mallory", 500, 0)
+
+    assert chain.validate_blockchain() is False
+
+
+@pytest.mark.parametrize("change", [
+    lambda txns: txns.append(Transaction("alice", "mallory", 500, 0)),
+    lambda txns: txns.pop(),
+    lambda txns: setattr(txns[1], "_amount", 500),
+])
+def test_transactions_changed_after_mining_are_rejected(chain, change):
+    block = make_block(chain, transactions=[reward(), Transaction("alice", "bob", 5, 0)])
+
+    change(block.transactions)
+
+    assert_rejected(chain, block, "merkle root")
+
+
+def test_adding_a_transaction_to_genesis_fails_validation(chain):
+    chain.blockchain[0].transactions.append(reward())
 
     assert chain.validate_blockchain() is False
